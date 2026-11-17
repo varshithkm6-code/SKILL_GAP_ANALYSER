@@ -7,6 +7,14 @@ export interface CourseModule {
   topics: string[];
 }
 
+export interface LearningPlatform {
+  name: "Coursera" | "Unstop" | "Decode" | "NPTEL / Swayam" | "GeeksforGeeks" | "freeCodeCamp";
+  type: "Professional Certificate" | "Practice & Hackathons" | "Hands-On Bootcamp" | "Free Course" | "Industry Labs";
+  url: string;
+  badge?: string;
+  highlight: string;
+}
+
 export interface Course {
   slug: string;
   title: string;
@@ -21,6 +29,7 @@ export interface Course {
   skillsTaught: string[];
   certifications: string[];
   projects: string[];
+  platforms: LearningPlatform[];
   syllabus: CourseModule[];
   careerOutcomes: string[];
   benchmarkRoleSlug?: string;
@@ -45,6 +54,36 @@ export const COURSES_DATA: Course[] = [
       "Multimodal Document Analyzer with Vision LLMs",
       "End-to-End Predictive Financial Forecasting Engine",
       "Fine-tuned Open-Source Llama 3 for Legal Contract Summarization",
+    ],
+    platforms: [
+      {
+        name: "Coursera",
+        type: "Professional Certificate",
+        url: "https://www.coursera.org/specializations/deep-learning",
+        badge: "DeepLearning.AI",
+        highlight: "Deep Learning Specialization by Andrew Ng & Generative AI with LLMs (AWS)",
+      },
+      {
+        name: "Unstop",
+        type: "Practice & Hackathons",
+        url: "https://unstop.com/hackathons?opportunity=hackathons&filters=ai-ml",
+        badge: "Hiring Challenges",
+        highlight: "National AI/ML Hackathons, Kaggle-style data battles & GenAI hiring sprints",
+      },
+      {
+        name: "Decode",
+        type: "Hands-On Bootcamp",
+        url: "https://decodr.in/",
+        badge: "Live Coding Labs",
+        highlight: "Interactive PyTorch & LLM Agent deployment sandboxes with mentored code reviews",
+      },
+      {
+        name: "NPTEL / Swayam",
+        type: "Free Course",
+        url: "https://swayam.gov.in/explorer?category=Computer%20Science",
+        badge: "Govt Accredited",
+        highlight: "IIT Madras / IIT Kharagpur AI & Deep Learning certification tracks",
+      },
     ],
     syllabus: [
       {
@@ -95,6 +134,36 @@ export const COURSES_DATA: Course[] = [
       "Interactive Executive KPI Dashboard in Tableau",
       "Supply Chain Demand Forecasting with Time Series Analysis",
     ],
+    platforms: [
+      {
+        name: "Coursera",
+        type: "Professional Certificate",
+        url: "https://www.coursera.org/professional-certificates/google-data-analytics",
+        badge: "Google Certified",
+        highlight: "Google Data Analytics Professional Certificate & IBM Data Science Specialization",
+      },
+      {
+        name: "Unstop",
+        type: "Practice & Hackathons",
+        url: "https://unstop.com/competitions?opportunity=competitions&filters=data-science",
+        badge: "Live Case Battles",
+        highlight: "Corporate Analytics Case Competitions (Flipkart, Tata, Walmart) & Business Case Sprints",
+      },
+      {
+        name: "Decode",
+        type: "Hands-On Bootcamp",
+        url: "https://decodr.in/",
+        badge: "Practical Sandbox",
+        highlight: "End-to-end SQL, Tableau and PySpark pipeline projects with live datasets",
+      },
+      {
+        name: "GeeksforGeeks",
+        type: "Industry Labs",
+        url: "https://www.geeksforgeeks.org/data-science-live/",
+        badge: "Practice Track",
+        highlight: "Complete Machine Learning & Data Science interview practice tracks",
+      },
+    ],
     syllabus: [
       {
         title: "Module 1: Data Analysis Foundations & Advanced SQL",
@@ -138,6 +207,36 @@ export const COURSES_DATA: Course[] = [
       "Fintech Payment Gateway Integration with Double-Entry Ledger",
       "Full-Stack E-Commerce Platform with Microservices",
       "AI-Powered Content Management System with Next.js 15",
+    ],
+    platforms: [
+      {
+        name: "Coursera",
+        type: "Professional Certificate",
+        url: "https://www.coursera.org/professional-certificates/meta-front-end-developer",
+        badge: "Meta Certified",
+        highlight: "Meta Full-Stack & Front-End Developer Professional Certificate",
+      },
+      {
+        name: "Unstop",
+        type: "Practice & Hackathons",
+        url: "https://unstop.com/hackathons?opportunity=hackathons&filters=web-development",
+        badge: "Web Hackathons",
+        highlight: "Full-Stack Web Sprints, 48-Hour Product Hackathons & Tier-1 Tech Hiring Rounds",
+      },
+      {
+        name: "Decode",
+        type: "Hands-On Bootcamp",
+        url: "https://decodr.in/",
+        badge: "Full-Stack Lab",
+        highlight: "Production Next.js 15, PostgreSQL & microservice architecture sprint bootcamps",
+      },
+      {
+        name: "freeCodeCamp",
+        type: "Free Course",
+        url: "https://www.freecodecamp.org/learn",
+        badge: "100% Free",
+        highlight: "Full Stack Web Development & Relational Database Certification",
+      },
     ],
     syllabus: [
       {
@@ -183,6 +282,36 @@ export const COURSES_DATA: Course[] = [
       "Zero-Downtime Blue/Green CI/CD Pipeline on GitHub Actions",
       "Enterprise Observability Stack with Prometheus and Grafana",
     ],
+    platforms: [
+      {
+        name: "Coursera",
+        type: "Professional Certificate",
+        url: "https://www.coursera.org/professional-certificates/aws-cloud-solutions-architect",
+        badge: "AWS / Google",
+        highlight: "AWS Cloud Solutions Architect & Google Cloud DevOps Engineer Specializations",
+      },
+      {
+        name: "Unstop",
+        type: "Practice & Hackathons",
+        url: "https://unstop.com/hackathons?opportunity=hackathons&filters=cloud-devops",
+        badge: "Cloud Challenges",
+        highlight: "Cloud Infrastructure Battles, Kubernetes CI/CD Sprints & Tech Architect Contests",
+      },
+      {
+        name: "Decode",
+        type: "Hands-On Bootcamp",
+        url: "https://decodr.in/",
+        badge: "DevOps Sandbox",
+        highlight: "Hands-on Terraform, Docker multi-stage builds and Kubernetes cluster staging labs",
+      },
+      {
+        name: "GeeksforGeeks",
+        type: "Industry Labs",
+        url: "https://www.geeksforgeeks.org/devops-tutorial/",
+        badge: "Practice Guide",
+        highlight: "DevOps Roadmap, Linux admin guides, and Terraform scripts collection",
+      },
+    ],
     syllabus: [
       {
         title: "Module 1: Linux Administration & Cloud Fundamentals",
@@ -227,6 +356,36 @@ export const COURSES_DATA: Course[] = [
       "Network Vulnerability Assessment & Hardening Audit",
       "Incident Response Simulation & Forensics Analysis",
     ],
+    platforms: [
+      {
+        name: "Coursera",
+        type: "Professional Certificate",
+        url: "https://www.coursera.org/professional-certificates/google-cybersecurity",
+        badge: "Google Certified",
+        highlight: "Google Cybersecurity Professional Certificate & IBM Cybersecurity Analyst Track",
+      },
+      {
+        name: "Unstop",
+        type: "Practice & Hackathons",
+        url: "https://unstop.com/hackathons?opportunity=hackathons&filters=cybersecurity",
+        badge: "Capture The Flag",
+        highlight: "National CTF (Capture The Flag) competitions, Bug Bounty challenges & Ethical Hacking battles",
+      },
+      {
+        name: "Decode",
+        type: "Hands-On Bootcamp",
+        url: "https://decodr.in/",
+        badge: "Security Labs",
+        highlight: "Hands-on OWASP Top 10 exploitation, Burp Suite labs and SOC telemetry simulators",
+      },
+      {
+        name: "NPTEL / Swayam",
+        type: "Free Course",
+        url: "https://swayam.gov.in/explorer?category=Cyber%20Security",
+        badge: "Govt Accredited",
+        highlight: "IIT Kanpur Information Security & Ethical Hacking certification courses",
+      },
+    ],
     syllabus: [
       {
         title: "Module 1: Network Security & Packet Analysis",
@@ -269,6 +428,29 @@ export const COURSES_DATA: Course[] = [
       "Healthcare Mobile App for Elderly Indian Users (Accessible UI)",
       "E-Commerce Checkout Optimization Study & Prototype",
       "Comprehensive Usability Testing Benchmark Report",
+    ],
+    platforms: [
+      {
+        name: "Coursera",
+        type: "Professional Certificate",
+        url: "https://www.coursera.org/professional-certificates/google-ux-design",
+        badge: "Google Certified",
+        highlight: "Google UX Design Professional Certificate & CalArts Graphic Design Specialization",
+      },
+      {
+        name: "Unstop",
+        type: "Practice & Hackathons",
+        url: "https://unstop.com/competitions?opportunity=competitions&filters=design",
+        badge: "Design Sprints",
+        highlight: "Product Design Hackathons, UX Teardown Challenges & Redesign Competitions",
+      },
+      {
+        name: "Decode",
+        type: "Hands-On Bootcamp",
+        url: "https://decodr.in/",
+        badge: "Figma Labs",
+        highlight: "Design systems in Figma, atomic components, interactive micro-prototyping workshops",
+      },
     ],
     syllabus: [
       {

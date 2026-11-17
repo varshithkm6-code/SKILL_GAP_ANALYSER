@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { COURSES_DATA } from "@/data/courses";
+import { NeonPillButton } from "@/components/ui/PlatformBadge";
 import {
   Clock,
   Award,
@@ -14,7 +15,11 @@ import {
   BookOpen,
   Code,
   ShieldCheck,
-  Briefcase
+  Briefcase,
+  ExternalLink,
+  GraduationCap,
+  Trophy,
+  Code2
 } from "lucide-react";
 
 interface Props {
@@ -122,9 +127,9 @@ export default async function CourseDetailPage({ params }: Props) {
                   <div className="space-y-2 pt-2">
                     <Link
                       href="/register"
-                      className="btn-primary w-full text-xs font-bold justify-center h-11"
+                      className="btn-pill-neon btn-pill-neon-purple w-full text-xs font-bold justify-center h-11"
                     >
-                      Audit My Skill Fit Free →
+                      <span>Audit My Skill Fit Free →</span>
                     </Link>
                     <Link
                       href="/webdemo"
@@ -245,6 +250,123 @@ export default async function CourseDetailPage({ params }: Props) {
                   </div>
                 </div>
               ))}
+            </div>
+          </div>
+
+          {/* Learning Platforms & Resources: Coursera, Unstop, Decode */}
+          <div className="space-y-6">
+            <div className="space-y-1">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-xs font-bold text-primary mb-1">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Job-Ready Learning Ecosystem</span>
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-ink">
+                Connect &amp; Certify on Top Platforms
+              </h2>
+              <p className="text-xs sm:text-sm text-muted max-w-2xl">
+                Bridge your gaps faster by connecting directly to <strong>Coursera</strong> for accredited theory, <strong>Unstop</strong> for competitive hiring hackathons, and <strong>Decode</strong> for practical project labs.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {course.platforms?.map((plat) => {
+                const isCoursera = plat.name === "Coursera";
+                const isUnstop = plat.name === "Unstop";
+                const isDecode = plat.name === "Decode";
+
+                return (
+                  <div
+                    key={plat.name}
+                    className={`p-6 rounded-2xl bg-surface border transition-all flex flex-col justify-between space-y-4 hover:shadow-lg ${
+                      isCoursera
+                        ? "border-[#0056D2]/30 hover:border-[#0056D2] hover:bg-blue-50/20 dark:hover:bg-blue-950/20"
+                        : isUnstop
+                        ? "border-[#F59E0B]/30 hover:border-[#F59E0B] hover:bg-amber-50/20 dark:hover:bg-amber-950/20"
+                        : isDecode
+                        ? "border-[#7C3AED]/30 hover:border-[#7C3AED] hover:bg-purple-50/20 dark:hover:bg-purple-950/20"
+                        : "border-border hover:border-primary/40"
+                    }`}
+                  >
+                    <div className="space-y-3.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-3">
+                          <div
+                            className={`w-11 h-11 rounded-xl flex items-center justify-center font-black text-sm shrink-0 shadow-sm ${
+                              isCoursera
+                                ? "bg-gradient-to-br from-[#0056D2] to-[#003B95] text-white ring-2 ring-[#0056D2]/20"
+                                : isUnstop
+                                ? "bg-gradient-to-br from-[#F59E0B] to-[#D97706] text-white ring-2 ring-[#F59E0B]/20"
+                                : isDecode
+                                ? "bg-gradient-to-br from-[#7C3AED] to-[#5B21B6] text-white ring-2 ring-[#7C3AED]/20"
+                                : "bg-emerald-600 text-white ring-2 ring-emerald-500/20"
+                            }`}
+                          >
+                            {isCoursera ? (
+                              <GraduationCap className="w-6 h-6" />
+                            ) : isUnstop ? (
+                              <Trophy className="w-6 h-6" />
+                            ) : isDecode ? (
+                              <Code2 className="w-6 h-6" />
+                            ) : (
+                              <BookOpen className="w-6 h-6" />
+                            )}
+                          </div>
+                          <div>
+                            <h4 className="text-base font-extrabold text-ink">{plat.name}</h4>
+                            <span className="text-[11px] text-muted block font-medium">{plat.type}</span>
+                          </div>
+                        </div>
+
+                        {plat.badge && (
+                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 border ${
+                            isCoursera
+                              ? "bg-blue-100 text-[#0056D2] border-[#0056D2]/30 dark:bg-blue-950 dark:text-blue-300"
+                              : isUnstop
+                              ? "bg-amber-100 text-[#B45309] border-[#F59E0B]/30 dark:bg-amber-950 dark:text-amber-300"
+                              : isDecode
+                              ? "bg-purple-100 text-[#7C3AED] border-[#7C3AED]/30 dark:bg-purple-950 dark:text-purple-300"
+                              : "bg-surface-subtle text-muted border-border"
+                          }`}>
+                            {plat.badge}
+                          </span>
+                        )}
+                      </div>
+
+                      <p className="text-xs text-muted leading-relaxed">
+                        {plat.highlight}
+                      </p>
+                    </div>
+
+                    <div className="pt-2">
+                      <NeonPillButton
+                        href={plat.url}
+                        variant={isCoursera ? "blue" : isUnstop ? "amber" : "purple"}
+                        size="md"
+                        className="w-full justify-between"
+                        icon={
+                          isCoursera ? (
+                            <GraduationCap className="w-4 h-4 text-white" />
+                          ) : isUnstop ? (
+                            <Trophy className="w-4 h-4 text-white" />
+                          ) : isDecode ? (
+                            <Code2 className="w-4 h-4 text-white" />
+                          ) : (
+                            <BookOpen className="w-4 h-4 text-white" />
+                          )
+                        }
+                      >
+                        {isCoursera
+                          ? "Learn & Certify on Coursera"
+                          : isUnstop
+                          ? "Compete & Hack on Unstop"
+                          : isDecode
+                          ? "Build Project on Decode"
+                          : `Explore on ${plat.name}`}
+                      </NeonPillButton>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
 

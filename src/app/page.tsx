@@ -7,6 +7,7 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { Chip } from "@/components/ui/Chip";
 import { ScoreGauge } from "@/components/dashboard/ScoreGauge";
 import { SkillRadar } from "@/components/dashboard/SkillRadar";
+import { PlatformBadge } from "@/components/ui/PlatformBadge";
 import {
   ShieldCheck,
   Scale,
@@ -25,7 +26,9 @@ import {
   Compass,
   Building2,
   Wrench,
-  Sparkles
+  Sparkles,
+  ChevronRight,
+  BarChart3
 } from "lucide-react";
 
 export default async function HomePage() {
@@ -82,48 +85,49 @@ export default async function HomePage() {
       <SiteHeader />
 
       <main className="flex-1">
-        {/* Split Hero Section */}
-        <section className="relative max-w-[1280px] mx-auto px-4 sm:px-6 pt-12 pb-16 md:pt-16 md:pb-24 w-full">
+        {/* Split Hero Section with 3D Perspective Floating Card & Luminous Wave */}
+        <section className="relative max-w-[1280px] mx-auto px-4 sm:px-6 pt-10 pb-16 md:pt-14 md:pb-20 w-full">
           {/* Ambient Blurred Blobs */}
           <div
             className="absolute -top-16 -left-20 w-96 h-96 rounded-full blur-3xl pointer-events-none -z-10 animate-float-y"
-            style={{ background: "radial-gradient(circle, rgba(79,70,229,0.14) 0%, rgba(124,58,237,0.06) 60%, transparent 80%)" }}
+            style={{ background: "radial-gradient(circle, rgba(79,70,229,0.12) 0%, rgba(124,58,237,0.06) 60%, transparent 80%)" }}
             aria-hidden="true"
           />
           <div
             className="absolute top-1/3 -right-20 w-96 h-96 rounded-full blur-3xl pointer-events-none -z-10 animate-float-y delay-400"
-            style={{ background: "radial-gradient(circle, rgba(124,58,237,0.12) 0%, rgba(6,182,212,0.06) 60%, transparent 80%)" }}
+            style={{ background: "radial-gradient(circle, rgba(124,58,237,0.1) 0%, rgba(6,182,212,0.06) 60%, transparent 80%)" }}
             aria-hidden="true"
           />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            {/* Left Column: Headline, Floating Tags, CTAs */}
-            <div className="lg:col-span-7 space-y-6">
-              {/* Animated Live Badge */}
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface border border-border shadow-xs animate-fade-in-down">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+            {/* Left Column: Headline, Floating Tags, 3D Frosted Glass CTAs */}
+            <div className="lg:col-span-6 space-y-6">
+              {/* Notification Pill (1:1 with Image 1) */}
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface/80 backdrop-blur-md border border-primary/20 shadow-xs animate-fade-in-down group cursor-pointer hover:border-primary/50 transition-all">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="text-xs font-bold text-ink">
+                <span className="text-xs font-bold text-ink group-hover:text-primary transition-colors">
                   🇮🇳 India&apos;s National Skilling Companion &amp; Readiness Analyzer
                 </span>
+                <ChevronRight className="w-3.5 h-3.5 text-muted group-hover:text-primary group-hover:translate-x-0.5 transition-transform" />
               </div>
 
               {/* Headline */}
-              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] font-extrabold tracking-tight text-ink leading-[1.12] animate-fade-in-up delay-100">
-                Know exactly{" "}
+              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[3.15rem] font-extrabold tracking-tight text-ink leading-[1.12] animate-fade-in-up delay-100">
+                The smarter way to{" "}
                 <span style={{
                   background: "linear-gradient(135deg, #4F46E5 0%, #7C3AED 50%, #06B6D4 100%)",
                   WebkitBackgroundClip: "text",
                   WebkitTextFillColor: "transparent",
                   backgroundClip: "text",
                 }}>
-                  where you stand
+                  grow your tech career
                 </span>{" "}
-                for your dream tech role.
+                with verified skills.
               </h1>
 
               {/* Subtitle */}
               <p className="text-sm sm:text-base text-muted max-w-xl leading-relaxed animate-fade-in-up delay-200">
-                Objective, deterministic career readiness benchmarks based on real Indian hiring requirements. Discover your skill gaps, generate ATS-friendly resumes, and execute a live recalculating 30/60/90-day learning roadmap.
+                Find your baseline. Get your deterministic <strong>Career Readiness Score</strong> in 5 minutes, close verified skill gaps, and execute an interactive live-recalculating 30/60/90-day growth plan.
               </p>
 
               {/* Floating Skill Chips (SkillsForIndia-inspired) */}
@@ -139,28 +143,39 @@ export default async function HomePage() {
                 ))}
               </div>
 
-              {/* Action Buttons */}
-              <div className="flex flex-wrap items-center gap-3 pt-2 animate-fade-in-up delay-400">
-                <Link
-                  href="/register"
-                  className="btn-primary text-sm px-6 py-3 gap-2 h-12 font-bold shadow-md shadow-primary/20"
-                >
-                  <span>Analyze My Readiness Free</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
+              {/* 3D Frosted Glass Capsule Buttons (Exact Replica of Image 2 in Light Theme) */}
+              <div className="flex flex-wrap items-center gap-3.5 pt-2 animate-fade-in-up delay-400">
+                <div className="flex items-center gap-2">
+                  <Link
+                    href="/register"
+                    className="btn-glass-3d-light flex items-center gap-2.5 text-sm font-bold text-ink hover:text-primary shadow-lg"
+                  >
+                    <Sparkles className="w-4 h-4 text-primary" />
+                    <span>Analyze My Readiness Free</span>
+                  </Link>
+                  <Link
+                    href="/register"
+                    aria-label="Start your skill assessment"
+                    className="btn-glass-circle-3d text-ink hover:text-primary group shadow-md"
+                  >
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                  </Link>
+                </div>
+
                 <Link
                   href="/webdemo"
-                  className="btn-secondary text-sm px-5 py-3 h-12 font-semibold flex items-center gap-2"
+                  className="btn-pill-neon btn-pill-neon-purple btn-pill-neon-md text-xs font-bold"
                 >
-                  <PlayCircle className="w-4 h-4 text-primary" />
+                  <PlayCircle className="w-4 h-4 text-white" />
                   <span>Personio-Style Tour</span>
                 </Link>
+
                 <Link
                   href="/tools/resume-builder"
-                  className="btn-secondary text-sm px-4 py-3 h-12 text-muted hover:text-ink hidden sm:flex items-center gap-1.5"
+                  className="px-4 py-2.5 rounded-full text-xs font-semibold text-muted hover:text-ink hover:bg-surface-subtle transition flex items-center gap-1.5"
                 >
                   <FileText className="w-4 h-4" />
-                  <span>Resume Builder</span>
+                  <span>ATS Resume Builder</span>
                 </Link>
               </div>
 
@@ -181,35 +196,121 @@ export default async function HomePage() {
               </div>
             </div>
 
-            {/* Right Column: Live Sample Score Card */}
-            <div className="lg:col-span-5 animate-scale-in delay-200">
+            {/* Right Column: 3D Perspective Floating Dashboard Card with Luminous Light Wave */}
+            <div className="lg:col-span-6 perspective-container pt-6 lg:pt-0 animate-scale-in delay-200">
               <div className="relative">
-                {/* Ambient glow behind sample card */}
-                <div
-                  className="absolute -inset-1 rounded-3xl opacity-30 blur-xl pointer-events-none -z-10"
-                  style={{ background: "linear-gradient(135deg, #4F46E5, #7C3AED, #06B6D4)" }}
-                  aria-hidden="true"
-                />
+                {/* Luminous Cosmic Light Ribbon wrapping behind the 3D Card (from Image 1 in Light Theme) */}
+                <div className="absolute -inset-8 pointer-events-none -z-10 flex items-center justify-center">
+                  <div
+                    className="w-[125%] h-[125%] rounded-[48%] luminous-ribbon"
+                    style={{
+                      background: "radial-gradient(ellipse at 50% 50%, rgba(168, 85, 247, 0.28) 0%, rgba(79, 70, 229, 0.18) 40%, rgba(6, 182, 212, 0.12) 65%, transparent 80%)",
+                    }}
+                  />
+                  <div
+                    className="absolute -top-10 -right-6 w-64 h-64 rounded-full blur-3xl opacity-60 pointer-events-none"
+                    style={{
+                      background: "radial-gradient(circle, rgba(192, 38, 211, 0.3) 0%, rgba(124, 58, 237, 0.15) 50%, transparent 75%)",
+                    }}
+                  />
+                </div>
 
-                <div className="card p-6 bg-surface shadow-xl space-y-4 border border-border/80">
-                  <div className="flex items-center justify-between pb-3 border-b border-border">
-                    <div>
-                      <span className="text-[10px] font-mono uppercase text-muted font-bold block">
-                        Live Assessment Preview
-                      </span>
-                      <span className="text-sm font-bold text-ink">Frontend Developer Benchmark</span>
+                {/* The 3D Animated Card */}
+                <div className="card-3d-animated rounded-3xl p-6 sm:p-7 bg-surface/90 backdrop-blur-2xl shadow-2xl border border-white/80 space-y-4 ring-1 ring-border/60">
+                  {/* Card Header */}
+                  <div className="flex items-center justify-between pb-3.5 border-b border-border/70">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary to-accent text-white flex items-center justify-center font-bold text-sm shadow-md shadow-primary/25">
+                        SB
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-extrabold text-ink">Frontend Benchmark</span>
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                            Job Ready
+                          </span>
+                        </div>
+                        <span className="text-[11px] text-muted block font-medium">
+                          National Skilling Tier · Alex Chen
+                        </span>
+                      </div>
                     </div>
-                    <Chip variant="strong">Job Ready</Chip>
+                    <span className="text-[11px] font-mono text-muted bg-canvas px-2.5 py-1 rounded-lg border border-border">
+                      Top 8% Tier
+                    </span>
                   </div>
 
-                  {/* Score gauge */}
-                  <div className="py-1">
-                    <ScoreGauge score={82} confidence={0.92} size={155} />
+                  {/* 2-Column Gauge + Industry Benchmark Bell Curve (1:1 with Image 1) */}
+                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-center">
+                    {/* Score Gauge */}
+                    <div className="sm:col-span-5 flex flex-col items-center justify-center p-3 rounded-2xl bg-canvas/70 border border-border/60 shadow-xs">
+                      <ScoreGauge score={82} confidence={0.92} size={135} />
+                      <span className="text-[11px] font-bold text-ink mt-1">Readiness Score</span>
+                      <span className="text-[10px] text-muted">92% Reliability</span>
+                    </div>
+
+                    {/* Industry Benchmarks Bell Curve Chart */}
+                    <div className="sm:col-span-7 p-3.5 rounded-2xl bg-canvas/70 border border-border/60 shadow-xs space-y-2">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-bold text-ink flex items-center gap-1.5">
+                          <BarChart3 className="w-3.5 h-3.5 text-primary" />
+                          <span>Industry Benchmarks</span>
+                        </span>
+                        <span className="text-[10px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full">
+                          Top 8% in India
+                        </span>
+                      </div>
+
+                      {/* SVG Normal Distribution Curve */}
+                      <div className="pt-0.5">
+                        <svg viewBox="0 0 240 85" className="w-full h-18 overflow-visible">
+                          <defs>
+                            <linearGradient id="bellGradHero" x1="0" y1="0" x2="0" y2="1">
+                              <stop offset="0%" stopColor="#7C3AED" stopOpacity="0.32" />
+                              <stop offset="100%" stopColor="#4F46E5" stopOpacity="0.02" />
+                            </linearGradient>
+                            <linearGradient id="lineGradHero" x1="0" y1="0" x2="1" y2="0">
+                              <stop offset="0%" stopColor="#06B6D4" />
+                              <stop offset="50%" stopColor="#7C3AED" />
+                              <stop offset="100%" stopColor="#A855F7" />
+                            </linearGradient>
+                          </defs>
+                          <path
+                            d="M 10 75 Q 60 73 90 46 Q 120 12 135 12 Q 150 12 180 46 Q 210 73 230 75 Z"
+                            fill="url(#bellGradHero)"
+                          />
+                          <path
+                            d="M 10 75 Q 60 73 90 46 Q 120 12 135 12 Q 150 12 180 46 Q 210 73 230 75"
+                            fill="none"
+                            stroke="url(#lineGradHero)"
+                            strokeWidth="2.5"
+                            strokeLinecap="round"
+                          />
+                          {/* Baseline 68% marker */}
+                          <line x1="125" y1="14" x2="125" y2="75" stroke="#94A3B8" strokeDasharray="3 3" strokeWidth="1.5" />
+                          <text x="125" y="82" fontSize="8" textAnchor="middle" fill="#64748B" fontWeight="600">Avg 68%</text>
+
+                          {/* Your Score 82% marker */}
+                          <line x1="168" y1="34" x2="168" y2="75" stroke="#7C3AED" strokeWidth="2" />
+                          <circle cx="168" cy="34" r="4.5" fill="#7C3AED" stroke="#FFFFFF" strokeWidth="2" />
+                          <rect x="140" y="16" width="56" height="15" rx="7.5" fill="#7C3AED" />
+                          <text x="168" y="26.5" fontSize="8" textAnchor="middle" fill="#FFFFFF" fontWeight="bold">You: 82%</text>
+                        </svg>
+                      </div>
+
+                      <div className="flex items-center justify-between text-[10px] text-muted pt-1 border-t border-border/40">
+                        <span>• Baseline: 68%</span>
+                        <span className="font-semibold text-primary">• Your Score: 82% (+14 pts)</span>
+                      </div>
+                    </div>
                   </div>
 
-                  {/* Skill chips */}
+                  {/* Top Evaluated Competencies */}
                   <div className="space-y-1.5 pt-1 border-t border-border/60">
-                    <span className="text-[11px] text-muted font-medium block">Top Competencies Evaluated:</span>
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] text-muted font-medium">Core Skill Verification:</span>
+                      <span className="text-[10px] font-bold text-emerald-600">4 Verified Matches</span>
+                    </div>
                     <div className="flex flex-wrap gap-1.5">
                       <Chip variant="strong">React (Lvl 4/5)</Chip>
                       <Chip variant="strong">TypeScript (Lvl 3/5)</Chip>
@@ -218,20 +319,87 @@ export default async function HomePage() {
                     </div>
                   </div>
 
-                  {/* Mini radar */}
+                  {/* Mini Radar Alignment */}
                   <div className="pt-1 border-t border-border/60">
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-[11px] font-bold text-ink">Radar Alignment</span>
+                      <span className="text-[11px] font-bold text-ink">Competency Radar Overlay</span>
                       <div className="flex items-center gap-3 text-[10px] text-muted">
-                        <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full inline-block" style={{background:"#4F46E5"}} />You</span>
+                        <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full inline-block bg-primary" />You</span>
                         <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full inline-block bg-muted/40" />Required</span>
                       </div>
                     </div>
-                    <div className="h-44">
+                    <div className="h-36">
                       <SkillRadar data={sampleRadar} />
                     </div>
                   </div>
+
+                  {/* Connected Learning Platforms in Card Footer */}
+                  <div className="pt-2 border-t border-border/60 flex items-center justify-between gap-2 flex-wrap">
+                    <span className="text-[10px] font-bold text-muted uppercase tracking-wider">Certify on:</span>
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <PlatformBadge platform="Coursera" size="sm" badgeText="Certify" />
+                      <PlatformBadge platform="Unstop" size="sm" badgeText="Hackathons" />
+                      <PlatformBadge platform="Decode" size="sm" badgeText="Labs" />
+                    </div>
+                  </div>
                 </div>
+              </div>
+            </div>
+          </div>
+
+          {/* 3-Column Hero Feature Pillars (1:1 replica of Image 1 bottom row) */}
+          <div className="pt-10 grid grid-cols-1 md:grid-cols-3 gap-4 border-t border-border/70 mt-12">
+            {/* Feature 1: Assess */}
+            <div className="p-5 rounded-2xl bg-surface/80 backdrop-blur-md border border-border/80 shadow-xs hover:border-primary/40 hover:shadow-md transition-all group flex items-start justify-between">
+              <div className="space-y-2">
+                <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-black">
+                  <Target className="w-5 h-5 text-primary" />
+                </div>
+                <h4 className="text-base font-extrabold text-ink group-hover:text-primary transition-colors">
+                  1. Assess
+                </h4>
+                <p className="text-xs text-muted leading-relaxed">
+                  Discover your baseline readiness score in 5 minutes with our deterministic 0–100 mathematical engine.
+                </p>
+              </div>
+              <div className="w-6 h-6 rounded-full border border-border flex items-center justify-center text-muted group-hover:text-primary group-hover:border-primary/40 transition-colors shrink-0 mt-1 ml-2">
+                <ChevronRight className="w-3.5 h-3.5" />
+              </div>
+            </div>
+
+            {/* Feature 2: Build Skills */}
+            <div className="p-5 rounded-2xl bg-surface/80 backdrop-blur-md border border-border/80 shadow-xs hover:border-accent/40 hover:shadow-md transition-all group flex items-start justify-between">
+              <div className="space-y-2">
+                <div className="w-10 h-10 rounded-xl bg-accent/10 text-accent flex items-center justify-center font-black">
+                  <TrendingUp className="w-5 h-5 text-accent" />
+                </div>
+                <h4 className="text-base font-extrabold text-ink group-hover:text-accent transition-colors">
+                  2. Build Skills
+                </h4>
+                <p className="text-xs text-muted leading-relaxed">
+                  Execute verified 30/60/90-day learning roadmaps with live real-time score recalculation as milestones complete.
+                </p>
+              </div>
+              <div className="w-6 h-6 rounded-full border border-border flex items-center justify-center text-muted group-hover:text-accent group-hover:border-accent/40 transition-colors shrink-0 mt-1 ml-2">
+                <ChevronRight className="w-3.5 h-3.5" />
+              </div>
+            </div>
+
+            {/* Feature 3: Show The World */}
+            <div className="p-5 rounded-2xl bg-surface/80 backdrop-blur-md border border-border/80 shadow-xs hover:border-emerald-500/40 hover:shadow-md transition-all group flex items-start justify-between">
+              <div className="space-y-2">
+                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center font-black">
+                  <Award className="w-5 h-5 text-emerald-600" />
+                </div>
+                <h4 className="text-base font-extrabold text-ink group-hover:text-emerald-600 transition-colors">
+                  3. Show the World
+                </h4>
+                <p className="text-xs text-muted leading-relaxed">
+                  Export verified ATS-friendly resumes, share readiness badges, and certify competencies on Coursera, Unstop &amp; Decode.
+                </p>
+              </div>
+              <div className="w-6 h-6 rounded-full border border-border flex items-center justify-center text-muted group-hover:text-emerald-600 group-hover:border-emerald-500/40 transition-colors shrink-0 mt-1 ml-2">
+                <ChevronRight className="w-3.5 h-3.5" />
               </div>
             </div>
           </div>

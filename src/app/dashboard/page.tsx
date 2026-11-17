@@ -476,16 +476,37 @@ function DashboardContent() {
   const handleToggleRoadmapItem = async (itemId: string, newCompleted: boolean) => {
     if (!analysisResult) return;
 
+    const targetItem = analysisResult.roadmapItems.find((i) => i.id === itemId);
     const updatedRoadmap = analysisResult.roadmapItems.map((i) =>
       i.id === itemId ? { ...i, completed: newCompleted } : i
     );
 
+    const updatedGaps = targetItem
+      ? analysisResult.gaps.map((g) => {
+          const match =
+            g.canonicalName.toLowerCase() === targetItem.skill?.canonicalName?.toLowerCase() ||
+            g.canonicalName.toLowerCase() === targetItem.title.toLowerCase() ||
+            targetItem.title.toLowerCase().includes(g.canonicalName.toLowerCase());
+          if (match) {
+            return {
+              ...g,
+              userProficiency: newCompleted
+                ? Math.max(g.userProficiency, g.requiredProficiency)
+                : Math.max(0, g.userProficiency - 1),
+              status: newCompleted ? "STRONG" : (g.userProficiency > 0 ? "PARTIAL_GAP" : "MISSING"),
+            };
+          }
+          return g;
+        })
+      : analysisResult.gaps;
+
     const boostScore = Math.min(100, Math.round(analysisResult.score + (newCompleted ? 4 : -4)));
-    setScoreDelta(newCompleted ? 4 : null);
+    setScoreDelta(newCompleted ? 4 : -4);
 
     setAnalysisResult({
       ...analysisResult,
       score: boostScore,
+      gaps: updatedGaps,
       roadmapItems: updatedRoadmap,
     });
 
