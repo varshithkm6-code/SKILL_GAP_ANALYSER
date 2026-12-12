@@ -8,10 +8,27 @@ export async function GET() {
 
   const analyses = await prisma.analysis.findMany({
     where: { userId: session.user.id },
-    include: {
-      role: true,
-      gaps: { include: { skill: true } },
-      roadmapItems: { where: { completed: true }, select: { id: true } },
+    select: {
+      id: true,
+      score: true,
+      confidence: true,
+      createdAt: true,
+      role: {
+        select: {
+          id: true,
+          title: true,
+          seniority: true,
+        },
+      },
+      gaps: {
+        select: {
+          status: true,
+        },
+      },
+      roadmapItems: {
+        where: { completed: true },
+        select: { id: true },
+      },
     },
     orderBy: { createdAt: "desc" },
   });

@@ -23,34 +23,43 @@ export async function PATCH(
 
   const newCompleted = !item.completed;
 
-  // Toggle completion
-  const updated = await prisma.roadmapItem.update({
-    where: { id: itemId },
-    data: {
-      completed: newCompleted,
-      completedAt: newCompleted ? new Date() : null,
-    },
-  });
-
-  // Recalculate score live
-  // Load profile + role for fresh score computation
-  const profile = await prisma.profile.findUnique({
-    where: { userId: session.user.id },
-    include: { profileSkills: { include: { skill: true } } },
-  });
-  const role = await prisma.role.findUnique({
-    where: { id: item.analysis.roleId },
-    include: { roleSkills: { include: { skill: true } } },
-  });
+  // Toggle completion + load profile, role, and completed items in parallel
+  const [updated, profile, role, completedItems] = await Promise.all([
+    prisma.roadmapItem.update({
+      where: { id: itemId },
+      data: {
+        completed: newCompleted,
+        completedAt: newCompleted ? new Date() : null,
+      },
+      include: { skill: { select: { id: true, canonicalName: true } } },
+    }),
+    prisma.profile.findUnique({
+      where: { userId: session.user.id },
+      include: {
+        profileSkills: {
+          include: { skill: { select: { id: true, canonicalName: true } } },
+        },
+      },
+    }),
+    prisma.role.findUnique({
+      where: { id: item.analysis.roleId },
+      include: {
+        roleSkills: {
+          include: { skill: { select: { id: true, canonicalName: true } } },
+        },
+      },
+    }),
+    prisma.roadmapItem.findMany({
+      where: { analysisId: item.analysisId, completed: true, id: { not: itemId } },
+      include: { skill: { select: { id: true, canonicalName: true } } },
+    }),
+  ]);
 
   let newScore: number | null = null;
   if (profile && role) {
-    // Boost proficiency for completed items (simulate learning)
-    const completedItems = await prisma.roadmapItem.findMany({
-      where: { analysisId: item.analysisId, completed: true },
-      include: { skill: true },
-    });
-    const completedSkillIds = new Set(completedItems.map((ci) => ci.skillId));
+    // Include current item if it was just marked completed
+    const activeCompleted = newCompleted ? [...completedItems, updated] : completedItems;
+    const completedSkillIds = new Set(activeCompleted.map((ci) => ci.skillId));
 
     const userSkills: SkillInput[] = profile.profileSkills.map((ps) => ({
       skillId: ps.skillId,
@@ -63,7 +72,7 @@ export async function PATCH(
     }));
 
     // Add roadmap-completed skills not in profile
-    for (const ci of completedItems) {
+    for (const ci of activeCompleted) {
       if (!userSkills.find((s) => s.skillId === ci.skillId)) {
         userSkills.push({
           skillId: ci.skillId,
@@ -85,22 +94,31 @@ export async function PATCH(
     const { score } = computeScore(userSkills, requirements);
     newScore = score;
 
-    // Update analysis score
-    await prisma.analysis.update({
-      where: { id: item.analysisId },
-      data: { score },
+    // Update analysis score and log event in parallel
+    await Promise.all([
+      prisma.analysis.update({
+        where: { id: item.analysisId },
+        data: { score },
+      }),
+      prisma.progressEvent.create({
+        data: {
+          userId: session.user.id,
+          analysisId: item.analysisId,
+          eventType: newCompleted ? "ITEM_COMPLETED" : "ITEM_UNCOMPLETED",
+          payload: { itemId, newScore },
+        },
+      }),
+    ]);
+  } else {
+    await prisma.progressEvent.create({
+      data: {
+        userId: session.user.id,
+        analysisId: item.analysisId,
+        eventType: newCompleted ? "ITEM_COMPLETED" : "ITEM_UNCOMPLETED",
+        payload: { itemId, newScore },
+      },
     });
   }
-
-  // Log progress event
-  await prisma.progressEvent.create({
-    data: {
-      userId: session.user.id,
-      analysisId: item.analysisId,
-      eventType: newCompleted ? "ITEM_COMPLETED" : "ITEM_UNCOMPLETED",
-      payload: { itemId, newScore },
-    },
-  });
 
   return NextResponse.json({ item: updated, newScore });
 }

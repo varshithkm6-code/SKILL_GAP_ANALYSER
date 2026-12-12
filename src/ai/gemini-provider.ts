@@ -1,11 +1,11 @@
-﻿// lib/ai/gemini-provider.ts
+// lib/ai/gemini-provider.ts
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import type { AIProvider, InsightResult, ExtractedRole, ParsedResume } from "./types";
 import { InsightResultSchema, ExtractedRoleSchema, ParsedResumeSchema } from "./types";
 import type { ZodSchema } from "zod";
 
-const MAX_RETRIES = 3;
-const TIMEOUT_MS = 30000;
+const MAX_RETRIES = 2;
+const TIMEOUT_MS = 10000;
 
 async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   return Promise.race([

@@ -5,7 +5,7 @@ import { z } from "zod";
 import { computeScore } from "@/scoring/engine";
 import type { SkillInput, RoleRequirement } from "@/scoring/types";
 import { generateRoadmap } from "@/roadmap/generator";
-import { getAIProvider } from "@/ai";
+import { getAIProvider, MockProvider } from "@/ai";
 
 const AnalysisSchema = z.object({
   roleId: z.string().min(1),
@@ -19,18 +19,30 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { roleId } = AnalysisSchema.parse(body);
 
-    // Load profile with skills
-    const profile = await prisma.profile.findUnique({
-      where: { userId: session.user.id },
-      include: { profileSkills: { include: { skill: true } } },
-    });
+    // Load profile and target role in parallel
+    const [profile, role] = await Promise.all([
+      prisma.profile.findUnique({
+        where: { userId: session.user.id },
+        include: {
+          profileSkills: {
+            include: {
+              skill: { select: { id: true, canonicalName: true, category: true } },
+            },
+          },
+        },
+      }),
+      prisma.role.findUnique({
+        where: { id: roleId },
+        include: {
+          roleSkills: {
+            include: {
+              skill: { select: { id: true, canonicalName: true, category: true } },
+            },
+          },
+        },
+      }),
+    ]);
     if (!profile) return NextResponse.json({ error: "Profile not found. Please complete your profile first." }, { status: 404 });
-
-    // Load role with skill requirements
-    const role = await prisma.role.findUnique({
-      where: { id: roleId },
-      include: { roleSkills: { include: { skill: true } } },
-    });
     if (!role) return NextResponse.json({ error: "Role not found" }, { status: 404 });
 
     // Build scoring inputs
@@ -79,7 +91,8 @@ export async function POST(req: NextRequest) {
     try {
       aiInsights = await ai.generateInsights(profileSummary, role.title, aiGapsInput);
     } catch (e) {
-      console.error("[analysis] AI insights failed:", e instanceof Error ? e.message : "unknown");
+      console.warn("[analysis] AI insights failed, using heuristic fallback:", e instanceof Error ? e.message : "unknown");
+      aiInsights = await new MockProvider().generateInsights(profileSummary, role.title, aiGapsInput);
     }
 
     // Persist analysis
@@ -116,21 +129,32 @@ export async function POST(req: NextRequest) {
         },
       },
       include: {
-        role: true,
-        gaps: { include: { skill: true } },
-        roadmapItems: { include: { skill: true }, orderBy: { sortOrder: "asc" } },
+        role: { select: { id: true, slug: true, title: true, seniority: true } },
+        gaps: {
+          include: {
+            skill: { select: { id: true, canonicalName: true, category: true } },
+          },
+        },
+        roadmapItems: {
+          include: {
+            skill: { select: { id: true, canonicalName: true, category: true } },
+          },
+          orderBy: { sortOrder: "asc" },
+        },
       },
     });
 
-    // Log progress event
-    await prisma.progressEvent.create({
-      data: {
-        userId: session.user.id,
-        analysisId: analysis.id,
-        eventType: "ANALYSIS_CREATED",
-        payload: { score, roleTitle: role.title },
-      },
-    });
+    // Log progress event without blocking response latency
+    void prisma.progressEvent
+      .create({
+        data: {
+          userId: session.user.id,
+          analysisId: analysis.id,
+          eventType: "ANALYSIS_CREATED",
+          payload: { score, roleTitle: role.title },
+        },
+      })
+      .catch((err) => console.error("[analysis progressEvent]", err));
 
     return NextResponse.json({ analysis });
   } catch (e) {

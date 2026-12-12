@@ -26,7 +26,28 @@ export async function GET() {
   if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const profile = await prisma.profile.findUnique({
     where: { userId: session.user.id },
-    include: { profileSkills: { include: { skill: true } } },
+    select: {
+      id: true,
+      userId: true,
+      parsedData: true,
+      updatedAt: true,
+      profileSkills: {
+        select: {
+          id: true,
+          skillId: true,
+          proficiency: true,
+          evidenceType: true,
+          evidenceNotes: true,
+          skill: {
+            select: {
+              id: true,
+              canonicalName: true,
+              category: true,
+            },
+          },
+        },
+      },
+    },
   });
   return NextResponse.json({ profile });
 }
@@ -38,35 +59,102 @@ export async function PUT(req: NextRequest) {
     const body = await req.json();
     const { parsedData, skills } = UpdateProfileSchema.parse(body);
 
-    const profile = await prisma.profile.upsert({
-      where: { userId: session.user.id },
-      update: { parsedData, updatedAt: new Date() },
-      create: { userId: session.user.id, parsedData },
-    });
-
-    // Rebuild profile skills
-    await prisma.profileSkill.deleteMany({ where: { profileId: profile.id } });
-
+    // Normalize and deduplicate skills in memory before hitting DB
+    const normalizedMap = new Map<
+      string,
+      { proficiency: number; evidenceType: "CERTIFICATION" | "PROJECT" | "EXPERIENCE" | "SELF_RATED"; evidenceNotes?: string }
+    >();
     for (const s of skills) {
-      const norm = normalizeSkill(s.skillName);
-      let skill = await prisma.skill.findUnique({ where: { canonicalName: norm.canonicalName } });
-      if (!skill) {
-        skill = await prisma.skill.create({
-          data: { canonicalName: norm.canonicalName, category: "TECHNICAL", aliases: JSON.stringify([]) },
-        });
-      }
-      await prisma.profileSkill.upsert({
-        where: { profileId_skillId: { profileId: profile.id, skillId: skill.id } },
-        update: { proficiency: s.proficiency, evidenceType: s.evidenceType, evidenceNotes: s.evidenceNotes },
-        create: { profileId: profile.id, skillId: skill.id, proficiency: s.proficiency, evidenceType: s.evidenceType, evidenceNotes: s.evidenceNotes },
+      const canonical = normalizeSkill(s.skillName).canonicalName.trim();
+      if (!canonical) continue;
+      normalizedMap.set(canonical, {
+        proficiency: s.proficiency,
+        evidenceType: s.evidenceType,
+        evidenceNotes: s.evidenceNotes,
       });
     }
 
-    const updated = await prisma.profile.findUnique({
-      where: { id: profile.id },
-      include: { profileSkills: { include: { skill: true } } },
+    const canonicalNames = Array.from(normalizedMap.keys());
+
+    // Run profile upsert and batch skill lookup in parallel
+    const [profile, existingSkills] = await Promise.all([
+      prisma.profile.upsert({
+        where: { userId: session.user.id },
+        update: { parsedData, updatedAt: new Date() },
+        create: { userId: session.user.id, parsedData },
+        select: { id: true, userId: true, parsedData: true, updatedAt: true },
+      }),
+      canonicalNames.length > 0
+        ? prisma.skill.findMany({
+            where: { canonicalName: { in: canonicalNames } },
+            select: { id: true, canonicalName: true, category: true },
+          })
+        : Promise.resolve([]),
+    ]);
+
+    const skillByName = new Map(existingSkills.map((sk) => [sk.canonicalName, sk]));
+    const missingNames = canonicalNames.filter((name) => !skillByName.has(name));
+
+    // Create any missing custom skills in parallel
+    if (missingNames.length > 0) {
+      const createdSkills = await Promise.all(
+        missingNames.map((name) =>
+          prisma.skill.upsert({
+            where: { canonicalName: name },
+            update: {},
+            create: { canonicalName: name, category: "TECHNICAL", aliases: "[]" },
+            select: { id: true, canonicalName: true, category: true },
+          })
+        )
+      );
+      for (const sk of createdSkills) {
+        skillByName.set(sk.canonicalName, sk);
+      }
+    }
+
+    // Replace profile skills in one deleteMany + one createMany batch
+    await prisma.profileSkill.deleteMany({ where: { profileId: profile.id } });
+
+    const rowsToCreate = canonicalNames
+      .map((name) => {
+        const sk = skillByName.get(name);
+        const val = normalizedMap.get(name);
+        if (!sk || !val) return null;
+        return {
+          profileId: profile.id,
+          skillId: sk.id,
+          proficiency: val.proficiency,
+          evidenceType: val.evidenceType,
+          evidenceNotes: val.evidenceNotes,
+        };
+      })
+      .filter((r): r is NonNullable<typeof r> => r !== null);
+
+    if (rowsToCreate.length > 0) {
+      await prisma.profileSkill.createMany({ data: rowsToCreate });
+    }
+
+    const profileSkills = canonicalNames
+      .map((name) => {
+        const sk = skillByName.get(name);
+        const val = normalizedMap.get(name);
+        if (!sk || !val) return null;
+        return {
+          skillId: sk.id,
+          proficiency: val.proficiency,
+          evidenceType: val.evidenceType,
+          evidenceNotes: val.evidenceNotes,
+          skill: sk,
+        };
+      })
+      .filter((r): r is NonNullable<typeof r> => r !== null);
+
+    return NextResponse.json({
+      profile: {
+        ...profile,
+        profileSkills,
+      },
     });
-    return NextResponse.json({ profile: updated });
   } catch (e) {
     if (e instanceof z.ZodError) return NextResponse.json({ error: e.issues[0]?.message || "Validation error" }, { status: 400 });
     return NextResponse.json({ error: "Failed to save profile" }, { status: 500 });

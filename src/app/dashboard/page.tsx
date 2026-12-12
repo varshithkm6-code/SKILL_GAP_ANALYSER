@@ -348,20 +348,16 @@ function DashboardContent() {
     }
   };
 
-  const handleSaveProfileAndContinue = async () => {
-    try {
-      await fetch("/api/profile", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          parsedData: { education: [], experience: [], certifications: [], projects: [] },
-          skills,
-        }),
-      });
-      setCurrentStepIndex(1);
-    } catch {
-      setCurrentStepIndex(1);
-    }
+  const handleSaveProfileAndContinue = () => {
+    setCurrentStepIndex(1);
+    void fetch("/api/profile", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        parsedData: { education: [], experience: [], certifications: [], projects: [] },
+        skills,
+      }),
+    }).catch(() => {});
   };
 
   // Custom JD Extraction
