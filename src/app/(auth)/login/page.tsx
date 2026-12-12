@@ -52,9 +52,14 @@ function LoginForm() {
     setError(null);
 
     try {
-      const res = await signIn("credentials", { email, password, redirect: false });
+      const normalizedEmail = email.trim().toLowerCase();
+      const res = await signIn("credentials", { email: normalizedEmail, password, redirect: false });
       if (res?.error) {
-        setError("Invalid email or password. Please try again.");
+        setError(
+          res.error === "Configuration"
+            ? "Unable to reach authentication database. Please check server configuration."
+            : "Invalid email or password. Please try again."
+        );
       } else {
         const callbackUrl = searchParams.get("callbackUrl");
         router.push(callbackUrl && callbackUrl.startsWith("/") ? callbackUrl : "/hub");

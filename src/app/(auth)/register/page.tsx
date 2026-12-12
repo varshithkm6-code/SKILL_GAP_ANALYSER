@@ -56,20 +56,21 @@ export default function RegisterPage() {
     setError(null);
 
     try {
+      const normalizedEmail = email.trim().toLowerCase();
       const regRes = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: name.trim(), email, password }),
+        body: JSON.stringify({ name: name.trim(), email: normalizedEmail, password }),
       });
 
-      const regData = await regRes.json();
+      const regData = await regRes.json().catch(() => ({}));
       if (!regRes.ok) {
-        throw new Error(regData.error || "Failed to create account");
+        throw new Error(regData.error || `Registration failed (HTTP ${regRes.status})`);
       }
 
       // Automatically sign in upon successful registration
       const signRes = await signIn("credentials", {
-        email,
+        email: normalizedEmail,
         password,
         redirect: false,
       });

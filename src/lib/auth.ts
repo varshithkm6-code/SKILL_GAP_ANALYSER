@@ -7,7 +7,7 @@ import { z } from "zod";
 export type UserRole = "CANDIDATE" | "COUNSELOR" | "ADMIN";
 
 const loginSchema = z.object({
-  email: z.string().email(),
+  email: z.string().trim().email(),
   password: z.string().min(6),
 });
 
@@ -59,11 +59,15 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         }
 
         try {
-          const user = await prisma.user.findUnique({
-            where: {
-              email: parsed.data.email,
-            },
-          });
+          const rawEmail = parsed.data.email.trim();
+          const normalizedEmail = rawEmail.toLowerCase();
+          const user =
+            (await prisma.user.findUnique({
+              where: { email: normalizedEmail },
+            })) ??
+            (rawEmail !== normalizedEmail
+              ? await prisma.user.findUnique({ where: { email: rawEmail } })
+              : null);
 
           if (!user || !user.passwordHash) {
             return null;
@@ -86,7 +90,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           };
         } catch (error) {
           console.error("[AUTH] Database authorize error:", error);
-          return null;
+          throw error;
         }
       },
     }),
