@@ -4,7 +4,7 @@ services:
     runtime: node
     plan: free
     buildCommand: npm install && npm run db:generate:mongo && npx next build --webpack
-    startCommand: npx next start -H 0.0.0.0 -p ${PORT:-3000}
+    startCommand: node scripts/start-prod.js
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
