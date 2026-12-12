@@ -7,11 +7,31 @@ import type { ParsedResume } from "@/ai/types";
 import { extractSkillsAndDataFromText } from "./skill-extractor";
 
 export async function extractTextFromPDF(buffer: Buffer): Promise<string> {
-  // Dynamic import to avoid browser bundling
-  const pdfParseMod = await import("pdf-parse");
-  const pdfParse = (pdfParseMod as { default?: (b: Buffer) => Promise<{ text: string }> }).default || (pdfParseMod as unknown as (b: Buffer) => Promise<{ text: string }>);
-  const data = await pdfParse(buffer);
-  return (data.text || "").replace(/\0/g, "").trim();
+  // Dynamic import to avoid browser bundling (pdf-parse v2 exports PDFParse class)
+  const pdfParseMod = (await import("pdf-parse")) as unknown as {
+    PDFParse?: new (opts: { data: Uint8Array }) => {
+      getText: () => Promise<{ text?: string }>;
+      destroy: () => Promise<void>;
+    };
+    default?: (b: Buffer) => Promise<{ text?: string }>;
+  };
+
+  if (typeof pdfParseMod.PDFParse === "function") {
+    const parser = new pdfParseMod.PDFParse({ data: new Uint8Array(buffer) });
+    try {
+      const data = await parser.getText();
+      return (data.text || "").replace(/\0/g, "").trim();
+    } finally {
+      await parser.destroy().catch(() => {});
+    }
+  }
+
+  if (typeof pdfParseMod.default === "function") {
+    const data = await pdfParseMod.default(buffer);
+    return (data.text || "").replace(/\0/g, "").trim();
+  }
+
+  throw new Error("Unsupported pdf-parse module export.");
 }
 
 export async function extractTextFromDOCX(buffer: Buffer): Promise<string> {
