@@ -9,6 +9,16 @@ const schema = z.object({
   name: z.string().trim().min(2).max(100),
 });
 
+function sanitizeErrorMessage(err: unknown): string {
+  const raw = err instanceof Error ? err.message : String(err ?? "");
+  // Strip any credentials or connection strings before surfacing to client
+  return raw
+    .replace(/mongodb(\+srv)?:\/\/[^\s"']+/gi, "[DATABASE_URL]")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 220);
+}
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
@@ -34,13 +44,32 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: e.issues[0]?.message || "Validation error" }, { status: 400 });
     }
     console.error("[REGISTER] Error:", e);
-    const message = e instanceof Error ? e.message : "";
-    if (message.includes("Prisma") || message.includes("Server selection") || message.includes("connect")) {
+    const errName = e instanceof Error ? e.name : "";
+    const detail = sanitizeErrorMessage(e);
+
+    if (!process.env.DATABASE_URL) {
       return NextResponse.json(
-        { error: "Database connection unavailable. Please check DATABASE_URL and MongoDB network access." },
+        { error: "Database not configured: DATABASE_URL environment variable is missing on the server." },
         { status: 503 }
       );
     }
-    return NextResponse.json({ error: "Registration failed" }, { status: 500 });
+
+    if (
+      errName.startsWith("Prisma") ||
+      detail.includes("DATABASE_URL") ||
+      detail.includes("Server selection") ||
+      detail.includes("Authentication failed") ||
+      detail.includes("connect")
+    ) {
+      return NextResponse.json(
+        { error: `Database error (${errName || "Prisma"}): ${detail}` },
+        { status: 503 }
+      );
+    }
+
+    return NextResponse.json(
+      { error: detail ? `Registration failed: ${detail}` : "Registration failed" },
+      { status: 500 }
+    );
   }
 }
